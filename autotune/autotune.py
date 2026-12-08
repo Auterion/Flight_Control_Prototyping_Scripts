@@ -69,6 +69,7 @@ from model_check import (
     kPoorFit,
     measurePlant,
 )
+from parameters_window import ParametersWindow
 from pid_analyse_window import compute_step_responses
 from pid_design import computePidGmvc
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
@@ -589,8 +590,11 @@ class Window(QDialog):
         self.update_banner = UpdateBanner()
         self.update_banner.restartRequested.connect(self.restartWithSession)
 
+        self.parameters_window = ParametersWindow(self)
+
         # set the layout
         layout_v = QVBoxLayout()
+        layout_v.setMenuBar(self.parameters_window.logMenuBar())
         layout_v.addWidget(self.update_banner)
         layout_h = QHBoxLayout()
         left_menu = QVBoxLayout()
@@ -2649,6 +2653,10 @@ class Window(QDialog):
         """
         self.reset()
         self.file_name = select.file_name
+        self.parameters_window.showParameters(
+            select.data_extractor.getParameterGroups(),
+            os.path.basename(self.file_name),
+        )
         self.data_selection = select.currentSelection()
         self.t = select.t - select.t[0]
         self.input = select.u

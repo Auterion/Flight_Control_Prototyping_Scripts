@@ -247,6 +247,27 @@ session onto the model of another log. Then:
 The log is looked for next to the session first, so a folder holding both can be moved or
 shared. A log that differs from the saved one is only loaded once confirmed.
 
+### Parameters of the Log
+
+*Log → Parameters…*, in the main window and in the data selection window, lists the
+parameters of the loaded log:
+
+![Log menu](docs/gui_parameters_menu.png)
+
+They are in a group per application that can be collapsed: the PX4 parameters, then the
+settings of each AuterionOS app. A parameter changed in flight tells its values and when it
+changed, and the unit and the description are shown when the log holds them (the full
+description is in the tooltip).
+
+![Parameters by application](docs/gui_parameters.png)
+
+The search keeps the parameters matching every word typed. A word matches a name when its
+characters are found in order, each one right after the previous one or at the start of a
+word (`mcroll` finds `MC_ROLL_P` and `MC_ROLLRATE_P`, `rate` finds `MC_ROLLRATE_P`), or the
+start of a word of the description (`airspeed trim`).
+
+![Parameter search](docs/gui_parameters_search.png)
+
 ### Applying the Gains
 
 1. The gains shown in the parallel form correspond to the PX4 rate controller parameters.

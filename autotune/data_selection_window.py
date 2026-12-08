@@ -1,4 +1,5 @@
 import copy
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -6,6 +7,7 @@ import plot_style as ps
 import pyqtgraph as pg
 from data_extractor import DataExtractor
 from loop_model import idealGains
+from parameters_window import ParametersWindow
 from pid_analyse_window import PIDAnalyseWindow
 from preset_dialogs import PresetEditDialog
 from presets import load_presets, save_presets
@@ -158,8 +160,11 @@ class DataSelectionWindow(QDialog):
         self.validation = None
 
         self.plots = self.createPlots()
+        # Its own: this window is modal, which blocks the one of the main window
+        self.parameters_window = ParametersWindow(self)
 
         layout_v = QVBoxLayout()
+        layout_v.setMenuBar(self.parameters_window.logMenuBar())
 
         top_group = QHBoxLayout()
         btn_browse = QPushButton("Browse\nlogs")
@@ -409,6 +414,10 @@ class DataSelectionWindow(QDialog):
             # mean nothing in this one
             self.forgetRanges()
             self.data_extractor = DataExtractor(self.file_name)
+            self.parameters_window.showParameters(
+                self.data_extractor.getParameterGroups(),
+                os.path.basename(self.file_name),
+            )
             self.topics = self.data_extractor.get_topics_list()
             list_names = [
                 f"{topic.topic_name}/{topic.variable_name}.{topic.instance}"

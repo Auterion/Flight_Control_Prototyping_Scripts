@@ -36,9 +36,8 @@ Description:
     rate controller auto-tuning algorithm test on real data
 """
 
-import json
-
 import numpy as np
+from log_parameters import loggedJsonList, readParameterGroups
 from pyulog import ULog
 from scipy import signal
 from scipy.interpolate import make_interp_spline
@@ -112,6 +111,9 @@ class DataExtractor:
     def getParameterList(self):
         return sorted(self.log.initial_parameters.keys()) + sorted(self.aos_settings)
 
+    def getParameterGroups(self):
+        return readParameterGroups(self.log)
+
     def getParameter(self, name, t):
         """Value of the parameter at log time t (s), None if it is not logged.
 
@@ -128,13 +130,11 @@ class DataExtractor:
 
 def get_aos_settings(log):
     """Numeric AOS settings, as shown by `ulog_info -m aos_settings`."""
-    settings = {}
-    # Each entry is a JSON list of settings split into string chunks
-    for chunks in log.msg_info_multiple_dict.get("aos_settings", []):
-        for setting in json.loads("".join(chunks)):
-            if setting["type"] in ("float64", "int64"):
-                settings[setting["name"]] = setting["value"]
-    return settings
+    return {
+        setting["name"]: setting["value"]
+        for setting in loggedJsonList(log, "aos_settings")
+        if setting["type"] in ("float64", "int64")
+    }
 
 
 def get_data(log, topic_name, variable_name, instance=0):
