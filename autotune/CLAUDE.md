@@ -68,6 +68,14 @@ restored after an upgrade restart);
 `test_pid_gains.py` drives the PID tab's Ideal/Standard ↔ Parallel form selection and
 its parameter units (preset gain scale), the GMVC feedforward cancelling P on the error,
 and that Enter in a field does not press the "Select data" button;
+`test_log_parameters.py` checks the parameters read from a log (PX4 ones with the unit,
+description and value labels of the log, those changed in flight, the settings of each
+AuterionOS app, a log without metadata or settings) and their search (fuzzy match on the
+name, words of the description); `test_parameters_window.py` checks the parameters window
+(a collapsed group per app, the search hiding the other parameters and groups, the groups
+expanded while searching and restored after, the Log menu of the main window and of the
+data selection window enabled by a log, the open window following the log, the one of the
+modal data selection not blocked by it);
 `test_updater.py` checks the upgrade reminder on throwaway git repositories (only
 the new commits of the tool, none when the checkout cannot be fast-forwarded, the
 fast-forward, the dependency sync, local changes kept) and its banner;
@@ -101,6 +109,10 @@ verdicts) → PX4 gains
 - **`autotune.py`** — Main PyQt5 GUI window (~900 lines). Orchestrates the full workflow: log loading, axis/vehicle-type selection, model parameter configuration, gain computation, and result visualization in three pyqtgraph tabs (General: logged data, poles/zeros, step response of the model with the tuned gains, with the flown gains and the one measured with the flown gains, Bode; Robustness: Nyquist with margins, sensitivities, root locus; Residuals: residual autocorrelation and residual-input cross-correlation), and the checks: the verdict of the model check next to the fits, the band of interest of the loop on the Bode plot, the verdict of the tuning check and the banner of both over the gains.
 
 - **`data_extractor.py`** — Parses PX4 ULog binary logs using `pyulog`. Extracts and interpolates signals (rates, setpoints, actuator outputs, airspeed). Returns numpy arrays aligned to a common time base.
+
+- **`log_parameters.py`** — `readParameterGroups`: the parameters of a log by application (PX4, then each AuterionOS app from the `aos_settings` info message), with the unit, description and value labels of the metadata the log holds and the changes in flight, and `matchesQuery`, the search over them (`fuzzyMatch` on the name: characters in order, each one after the previous one or starting a word). No Qt.
+
+- **`parameters_window.py`** — `ParametersWindow`: non-modal window listing the parameters of the loaded log in a collapsible group per application, with the search, and the *Log → Parameters…* menu bar opening it (`logMenuBar`). The main window and the data selection window each have their own, as their child: the modal data selection blocks the one of the main window.
 
 - **`plot_style.py`** — Shared pyqtgraph helpers: light dataviz palette, plots whose double-click restores a default range (kept across data updates), corner text overlays, shaded bands, info tooltips over plot titles, hover readout, and X-range linking across tabs.
 
