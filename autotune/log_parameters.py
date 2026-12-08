@@ -8,7 +8,7 @@ import binascii
 import json
 import lzma
 import re
-import xml.etree.ElementTree as ElementTree
+import xml.etree.ElementTree as ElementTree  # nosec B405
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -82,7 +82,9 @@ def px4Metadata(log):
     metadata = {}
     for chunks in log.msg_info_multiple_dict.get("metadata_parameter_base64", []):
         try:
-            root = ElementTree.fromstring(
+            # Of a log the user opens. ElementTree fetches no external entity,
+            # and expat stops the expansion of nested ones since 2.4.1
+            root = ElementTree.fromstring(  # nosec B314
                 lzma.decompress(base64.b64decode("".join(chunks)))
             )
         except (binascii.Error, lzma.LZMAError, ElementTree.ParseError):
